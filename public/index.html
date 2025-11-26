@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Videos </title>
+    <Link rel="stylesheet" href="./style.css"
+</head>
+<body>
+  <h1> Cadastro de Video </h1>
+  <hr/>
+  
+  <form id=" video-form">
+    <input type="text" id="title" placeholder="Titulo">
+    <textarea id="description" placeholder="Descrição" required ></textarea>
+    <input type="number" id="duration" placeholder="duração" (Min) required id="">
+    <button> type="submit">Cadastrar Videos</button>
+    </form>
+<hr />
+<h2> Lista de Videos </h2>
+<div id="Videos-container"></div>
+
+<script>
+    const form = document.getElementById('video-form');
+    const container = document.getElementById('video-container')
+    const apiUrl = 'http://localhost:3333/videos'
+    async function carregarVideos(){
+        const res = await fetch(apiUrl);
+        const video = await res.json();
+
+        container.innerHTML = '';
+        await videos.forEach(video => {
+            const card = document.createElement('div');
+            card.className = 'video-item';
+            card.innerHTML = `
+            <h3>${video.title} </h3>
+            <p>${video.description}</p>
+            <p>duração: ${video.duration} min</p>
+            <button onclick='deletarvideo("${video.id}")'>excluir</button>
+            <button onclick='editarVideo('${video.id}',${video.title})', '${video.title}', '$
+                {video.description}','${video.duration}') }></button>
+
+            `;
+            container.appendChild(card);
+
+        });
+    }
+    async function deletarVideo(id){
+        await fetch(`${apiUrl}/${id}`,{
+            method: 'DELETE'
+        });
+        CarregarVideos();
+    }
+    from.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('title').value;
+        const description = document.getElementById('description').value;
+        const duration = document.getElementById('duration').value;
+
+        await fetch (apiUrl,{
+            method: 'PUT',
+            headers: {
+                'content-type':'aplication/json'
+            },
+            body: JSON.stringify({title,description, duration})
+        });
+        form.reset();
+        carregarVideos();
+     });
+     async function editarVideo(id, title, description, duration){
+        const novoTitulo = prompt("novo titulo:", title);
+        const novaDescricao = prompt("Nova descrição:", description);
+        const novaDuracao = prompt ("Nova Duração:", duration);
+
+        if(!novoTitulo || !novaDescricao || !novaDuracao) return;
+
+        await fetch(`{apiUrl}/${id}`,{
+            method: "put",
+            headers:{
+                'content-type':'aplication/json'
+            },
+            body: JSON.stringify({
+                title: novoTitulo,
+                description: novaDescricao,
+                duration: parseInt(novaDuracao)
+            })
+        });
+        carregarVideos();
+     }
+     carregarVideos();
+    </script>
+</body>
+</html>
